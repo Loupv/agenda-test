@@ -38,7 +38,6 @@ h1#titre{font-size:clamp(44px,14vw,128px);line-height:.86;display:flex;flex-wrap
 .ev h3{font-size:30px;line-height:1;overflow-wrap:break-word}.ev summary:hover h3{text-decoration:underline;text-decoration-thickness:3px}
 .ev time{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}.ev time small{display:block;font-weight:600;font-size:14px}
 .ev .ou{font-size:15px;font-weight:600;line-height:1.3;margin-top:4px}
-.gros summary{grid-template:auto 1fr/1fr auto;min-height:196px;align-items:start}.gros summary div{display:contents}.gros time{grid-area:1/2}.gros .ou{grid-area:1/1;margin:0}.gros h3{grid-area:2/1/3/3;align-self:end;font-size:clamp(48px,14vw,64px);line-height:.9;padding-top:18px}
 .ev .plus{padding:0 16px 10px;max-width:66ch}.ev .act{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}.ev .act a{font-weight:800;padding:10px 0}
 .tag{background:var(--encre);color:#fff;font-weight:800;padding:0 6px}
 #f-mini{padding:16px;margin-bottom:3px;break-inside:avoid;display:grid;grid-template-columns:1fr auto;gap:8px}#f-mini label,#f-mini .msg{grid-column:1/-1;margin:0}#f-mini .msg:empty{display:none}
@@ -55,7 +54,7 @@ fieldset{border:0;padding:0;margin:24px 0 0}legend,label{font-weight:800;padding
 .msg{margin-top:14px;font-weight:800}.note{color:var(--doux);margin-top:10px;max-width:60ch}
 .pied .w{padding-block:28px;display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between}
 [hidden]{display:none!important}
-@media(max-width:760px){nav a{font-size:15px}nav a[data-v=agenda]{display:none}.deux{grid-template-columns:1fr}#filtres{grid-template-columns:1fr 1fr}#q{grid-column:1/-1}#types{grid-template-columns:repeat(4,1fr)}.rangs{margin-inline:calc(-1*max(5vw,16px))}.ev summary{grid-template-columns:52px 1fr;padding-block:8px 9px;min-height:60px}.gros summary{grid-template-columns:1fr auto;min-height:170px}.ev:not(.gros) h3{font-size:25px}.ev .ou{font-size:14px;margin-top:2px}}
+@media(max-width:760px){nav a{font-size:15px}nav a[data-v=agenda]{display:none}.deux{grid-template-columns:1fr}#filtres{grid-template-columns:1fr 1fr}#q{grid-column:1/-1}#types{grid-template-columns:repeat(4,1fr)}.rangs{margin-inline:calc(-1*max(5vw,16px))}.ev summary{grid-template-columns:52px 1fr;padding-block:8px 9px;min-height:60px}.ev h3{font-size:25px}.ev .ou{font-size:14px;margin-top:2px}}
 </style></head><body>
 <nav class="w" aria-label="Principal"><a href="#agenda">Agenda romand</a><a href="#agenda" data-v="agenda">Sorties</a><a href="#digest" data-v="digest">Mon digest</a><a href="#organisateurs" data-v="organisateurs">Organisateurs</a></nav>
 
@@ -92,13 +91,13 @@ let E=[],S={quand:'',date:'',n:40,ou:'',type:'',reg:[],cat:[],vis:'gratuit',gout
 try{Object.assign(S,JSON.parse(localStorage.parici||'{}'))}catch{}
 const garde=()=>{try{localStorage.parici=JSON.stringify({reg:S.reg,cat:S.cat,ou:S.ou})}catch{}};
 const long=e=>e.fin&&(dat(e.fin)-dat(e.debut))/864e5>14,finDe=e=>e.fin||e.debut;
-const quand=e=>e.fin&&e.fin!==e.debut?(e.debut<=J||!long(e)?"jusqu'au ":'du '+fmt(e.debut,{day:'numeric',month:'short'})+' au ')+fmt(e.fin,{day:'numeric',month:'short'}):'';
+const quand=e=>e.fin&&e.fin!==e.debut?(e.debut<=J||!long(e)?"jusqu'au ":'du '+fmt(e.debut,{day:'numeric',month:'short'})+' au ')+fmt(e.fin,{day:'numeric',month:'short'}).replace(/^1 /,'1er '):'';
 const court=e=>{const k=e.debut<J?J:e.debut;return fmt(k,{weekday:'short'}).replace(/[.,]/g,'')+' '+fmt(k,{day:'numeric',month:'numeric'}).replace(/\.$/,'')};
 // heure du jour affiché : une série peut en changer d'un jour à l'autre
 const hr=(e,k)=>e.heures?e.heures[k]||'':long(e)&&e.debut<J?'':e.heure||'';
 // 01:45 le 31 : la nuit du 31 au 1er, donc en fin de journée
 const nuit=h=>h&&h<'05',tri=h=>nuit(h)?'24'+h:h;
-const carte=(e,jour=1,k=e.debut<J?J:e.debut,gros)=>`<details class="ev${e.spons?' spons':''}${gros?' gros':''}" data-t="${type(e.cat)}"${e.id?` data-id="${esc(e.id)}"`:''}><summary><time>${jour?esc(hr(e,k))+(nuit(hr(e,k))?'<small>la nuit</small>':'')||(e.fin&&e.debut<J?'<small>en cours</small>':'<span aria-label="Horaire sur le site">–</span>'):esc(court(e))+'<small>'+esc(hr(e,k))+'</small>'}</time><div><h3>${esc(e.titre)}</h3><p class="ou">${[e.spons&&'<span class="tag">Sponsorisé</span>',type(e.cat),e.statut==='complet'&&'<span class="tag">Complet</span>',e.statut==='à confirmer'&&'<span class="tag">Date à confirmer</span>',esc([...new Set([e.lieu,e.commune])].filter(Boolean).join(', ')),esc(quand(e))].filter(Boolean).join(' · ')}</p></div></summary><div class="plus"><p>${esc(e.resume)}</p>${type(e.cat)===e.cat?'':`<p class="ou">${esc(e.cat)}</p>`}<p class="act">${/^https?:/.test(e.lien||'')?`<a href="${esc(e.lien)}" target="_blank" rel="noopener">Voir sur le site</a>`:''}${e.id?`<button class="lien" data-part="${esc(e.id)}">Partager</button>`:''}</p></div></details>`;
+const carte=(e,jour=1,k=e.debut<J?J:e.debut)=>`<details class="ev${e.spons?' spons':''}" data-t="${type(e.cat)}"${e.id?` data-id="${esc(e.id)}"`:''}><summary><time>${jour?esc(hr(e,k))+(nuit(hr(e,k))?'<small>la nuit</small>':'')||(e.fin&&e.debut<J?'<small>en cours</small>':'<span aria-label="Horaire sur le site">–</span>'):esc(court(e))+'<small>'+esc(hr(e,k))+'</small>'}</time><div><h3>${esc(e.titre)}</h3><p class="ou">${[e.spons&&'<span class="tag">Sponsorisé</span>',type(e.cat),e.statut==='complet'&&'<span class="tag">Complet</span>',e.statut==='à confirmer'&&'<span class="tag">Date à confirmer</span>',esc([...new Set([e.lieu,e.commune])].filter(Boolean).join(', ')),esc(quand(e))].filter(Boolean).join(' · ')}</p></div></summary><div class="plus"><p>${esc(e.resume)}</p>${type(e.cat)===e.cat?'':`<p class="ou">${esc(e.cat)}</p>`}<p class="act">${/^https?:/.test(e.lien||'')?`<a href="${esc(e.lien)}" target="_blank" rel="noopener">Voir sur le site</a>`:''}${e.id?`<button class="lien" data-part="${esc(e.id)}">Partager</button>`:''}</p></div></details>`;
 const uniq=k=>[...new Set(E.map(e=>e[k]))].sort((a,b)=>(a==='Autre')-(b==='Autre')||a.localeCompare(b,'fr'));
 const heure=()=>new Date(Date.now()-36e5).toTimeString().slice(0,5),fini=e=>e.debut===J&&!e.fin&&e.heure>'05'&&new Date().getHours()>0&&e.heure<heure();
 const per=k=>k==='date'?['date','',S.date,S.date]:Q.find(q=>q[0]===k);
@@ -119,7 +118,7 @@ function liste(){
  const ks=[...G.keys()].sort((x,y)=>(x[0]==='L'&&x.startsWith('Lieu à voir'))-(y[0]==='L'&&y.startsWith('Lieu à voir'))||x.localeCompare(y,'fr'));
  const sp=!$('q').value&&!$('lieu').value&&!S.type&&(!r||r===SP.region)&&SP.debut<=per(S.quand)[3]&&SP.debut>=a&&par==='jour';
  $('titre').innerHTML=`${esc(S.quand==='date'?fmt(S.date,{weekday:'short',day:'numeric',month:'short'}):nom)} <small>${C.length} sortie${C.length>1?'s':''}</small>`;
- let n=0;$('liste').innerHTML=ks.map((k,i)=>{const g=G.get(k),une=par==='jour'&&g.length>3&&g.find(e=>e.statut==='confirmé'&&hr(e,k)>='18:00'&&e.titre.length<29),R=g.map(e=>(n++===3&&sp?carte(SP):'')+carte(e,par==='jour',jr(e),e===une));if(!i&&par==='jour'&&R.length>8)R.splice(8,0,MINI);
+ let n=0;$('liste').innerHTML=ks.map((k,i)=>{const g=G.get(k),R=g.map(e=>(n++===3&&sp?carte(SP):'')+carte(e,par==='jour',jr(e)));if(!i&&par==='jour'&&R.length>8)R.splice(8,0,MINI);
   return `<section class="jour">${par!=='jour'||ks.length>1?`<h2>${esc(par==='jour'?fmt(k,{weekday:'long',day:'numeric',month:'long'}).replace(/^./,x=>x.toUpperCase()):k)}</h2>`:''}<div class="rangs">${R.join('')}</div></section>`}).join('')
   +(L.length?`<details class="duree"${C.length?'':' open'}><summary>Expositions et longues durées (${L.length})</summary><div class="rangs">${L.map(e=>carte(e)).join('')}</div></details>`:'')||'<p style="padding-block:16px">Rien à ces critères. Essayez une autre date ou toute la région.</p>';
  $('plus').hidden=par!=='jour'||C.length<=S.n}
